@@ -1,0 +1,44 @@
+name: Structure Studio v4 APK (Strict 2K)
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Unzip project ZIP
+        run: |
+          set -e
+          if [ -f structure-studio-v4-fixed.zip ]; then
+            unzip -oq structure-studio-v4-fixed.zip
+          elif [ -f structure-studio-v4.zip ]; then
+            unzip -oq structure-studio-v4.zip
+          else
+            echo "Project ZIP not found in repo root"
+            exit 1
+          fi
+          ls -la structure-studio-v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: android-actions/setup-android@v3
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Build Debug APK
+        working-directory: structure-studio-v4
+        run: gradle assembleDebug --stacktrace
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: structure-studio-v4-apk
+          path: structure-studio-v4/app/build/outputs/apk/debug/*.apk
